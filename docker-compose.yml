@@ -1,0 +1,36 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  fastapi_app: # Service pour votre backend FastAPI
+    build: . # Utilise le Dockerfile dans le répertoire courant
+    container_name: school_assistant_fastapi
+    ports:
+      - "8000:8000" # Expose le port de FastAPI
+    # Si vous montez des volumes (ex: pour les modèles), ajoutez-les ici
+    # volumes:
+    #   - ./modeles_llm:/app/modeles_llm:ro
+    environment:
+      # Variables d'environnement pour FastAPI si nécessaire
+      - MISTRAL_API_KEY=FVc8yXG57mY7brJpvj12iloPOVcp8S11 # Exemple, à gérer de manière sécurisée
+      # - MODEL_PATH_CONTAINER=/app/modeles_llm/votre_modele.gguf
+    # Surcharge la commande par défaut du Dockerfile pour lancer Uvicorn
+    command: ["uvicorn", "fastapi_app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    # restart: unless-stopped
+
+  gradio_ui: # Service pour votre frontend Gradio
+    build: . # Utilise le même Dockerfile
+    container_name: school_assistant_gradio
+    ports:
+      - "7860:7860" # Expose le port de Gradio
+    environment:
+      # Variable d'environnement pour que Gradio sache où trouver le backend FastAPI
+      # Assurez-vous que votre code Gradio utilise cette variable.
+      - FASTAPI_BACKEND_URL=http://fastapi_app:8000 # 'fastapi_app' est le nom du service FastAPI
+      - GRADIO_SERVER_NAME=0.0.0.0
+    # La commande par défaut du Dockerfile (CMD ["python", "gradio_ui_v2.py"]) sera utilisée ici.
+    # Si elle est différente, vous pouvez la surcharger :
+    # command: ["python", "gradio_ui_v2.py"]
+    depends_on: # S'assure que FastAPI démarre avant Gradio
+      - fastapi_app
+    # restart: unless-stopped

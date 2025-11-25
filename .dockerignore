@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+.git/
+.gitignore
+*.DS_Store
+# NE PAS inclure votre gros fichier modèle ici si vous le montez en volume.
+# Si vous testiez en le copiant, vous l'excluriez pour le montage en volume.
+# /path_to_your_model_on_host/your_mistral_model.gguf
